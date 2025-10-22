@@ -2,10 +2,36 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 
-namespace templets 
+namespace templets
 {
     class Program
     {
+        enum DataType
+        {
+            None, String, Int, Float
+        }
+
+        public static int StrToDataType(string? str)
+        {
+            int choice;
+            switch (str)
+            {
+                case "1":
+                    choice = 1;
+                    break;
+                case "2":
+                    choice = 2;
+                    break;
+                case "3":
+                    choice = 3;
+                    break;
+                default:
+                    choice = 0;
+                    break;
+            }
+            return choice;
+        }
+
         public static void Main()
         {
             while (true)
@@ -44,7 +70,7 @@ namespace templets
                 Console.ReadKey();
                 Console.Clear();
             }
-            
+
         }
 
         // 1ое задание (тест ArrayList)
@@ -52,14 +78,12 @@ namespace templets
         {
             Console.WriteLine("\nТестируем ArrayList\n");
 
-
             Random rand = new Random();
             ArrayList list = new ArrayList();
 
             // добавляем пять случайных чисел
-            for (int i = 0; i < 5; i++)
-                list.Add(rand.NextInt64(1, 100));
-
+            for (int i = 0; i < 5; i++) list.Add((int)rand.NextInt64(1, 6));
+            for (int i = 0; i < 5; i++) list.Add((float)(rand.NextDouble() * 4 + 1));
 
             list.Add("Пицца"); // добавляем строку
             list.RemoveAt(2); //удаляем 3-й элемент
@@ -71,8 +95,51 @@ namespace templets
             foreach (var item in list)
                 Console.WriteLine(item);
 
-            // производим поиск заданного значения
-            Console.WriteLine($"\nПервое вхождение слова \"пицца\": {list.IndexOf("Пицца")}"); ;
+
+            Console.WriteLine("Введите элемент для поиска:");
+            string? searchObject = Console.ReadLine();
+            Console.WriteLine("Какой тип данных вы хотите найти?");
+            Console.WriteLine("1-String, 2-Int, 3-Float");
+            Console.Write("Ваш выбор (цифра 1-3):");
+            string? dataType = Console.ReadLine();
+
+            if (searchObject != null && dataType != null)
+            {
+                int choice = StrToDataType(dataType);
+                int index = -1;
+                switch (choice)
+                {
+                    case 1:
+                        index = list.IndexOf(searchObject);
+                        break;
+                    case 2:
+                        int num1 = Convert.ToInt32(searchObject);
+                        index = list.IndexOf(num1);
+                        break;
+                    case 3:
+                        float num2 = (float)Convert.ToDouble(searchObject);
+
+                        foreach(var item in list)
+                        {
+                            if (item.GetType() == typeof(float) && (Math.Abs((float)item - num2) < 0.001))
+                            {
+                                index = list.IndexOf(item);
+                                break;
+                            }
+                        }
+                        break;
+                    default:
+                        Console.WriteLine("Ошибка типа данных, поиск осуществляться не будет");
+                        return;
+                }
+                if (index == -1) Console.WriteLine("Элемент не найден");
+                else Console.WriteLine($"{searchObject} найден на {index + 1} позиции");
+            }
+            else
+            {
+                Console.WriteLine("чет не работает");
+                return;
+            }
         }
 
         // 2ое задание (тест Queue и List)
@@ -85,12 +152,18 @@ namespace templets
 
             // Добавляем 5 элементов в очередь
             for (int i = 0; i < 5; i++)
-                queue.Enqueue(rand.Next(1, 100));
+                queue.Enqueue(rand.Next(1, 5));
 
             // Вывод содержимого очереди
             Console.WriteLine("\nЭлементы очереди: ");
             foreach (var item in queue)
                 Console.WriteLine(item);
+
+            if (queue.Contains(2))
+            {
+                Console.WriteLine("есть 2");
+            }
+            else Console.WriteLine("нет 2");
 
             // удаление n элементов
             int coutDel = rand.Next(1, queue.Count + 1);
@@ -130,7 +203,6 @@ namespace templets
         {
             Console.WriteLine("\nТестируем коллекции с обобщенными типами с пользовательским классом");
 
-
             Random rand = new Random();
             Queue<Appliance> appsQueue = new Queue<Appliance> { };
 
@@ -149,7 +221,8 @@ namespace templets
             int coutDel = rand.Next(1, appsQueue.Count + 1);
             Console.WriteLine($"\nИз очереди удалится {coutDel} элемент(а)(ов)");
             for (int i = 0; i < coutDel; i++)
-                appsQueue.Dequeue();
+
+            appsQueue.Dequeue();
 
             Console.WriteLine("\nОчередь после удаления: ");
             foreach (var item in appsQueue) item.PrintInfo();
@@ -172,6 +245,7 @@ namespace templets
 
             // работа со второй коллекцией (используем интерфейс IClonable)
             List<Appliance> appsList = appsQueue.Select(app => (Appliance)app.Clone()).ToList();
+
 
             Console.WriteLine("\nСписок (новая коллекция) техники: ");
             foreach (var item in appsList) item.PrintInfo();
@@ -211,7 +285,8 @@ namespace templets
             apps.CollectionChanged += (sender, e) => NotifyAboutChange(e);
 
             // локальная функция для уведомления об изменениях
-            void NotifyAboutChange(NotifyCollectionChangedEventArgs e) {
+            void NotifyAboutChange(NotifyCollectionChangedEventArgs e)
+            {
                 Console.WriteLine($"Коллекция изменилась! Действие: {e.Action}");
             }
 
